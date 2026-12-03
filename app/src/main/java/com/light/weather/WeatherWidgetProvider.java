@@ -607,6 +607,19 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             String emoji = weatherEmoji(weatherCode, isDay);
 
             SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            String latitudeText = prefs.getString("location_lat_" + widgetId, null);
+            String longitudeText = prefs.getString("location_lon_" + widgetId, null);
+            if (latitudeText != null && longitudeText != null) {
+                try {
+                    double latitude = Double.parseDouble(latitudeText);
+                    double longitude = Double.parseDouble(longitudeText);
+                    String eclipseEmoji = EclipseCalculator.getVisibleEclipseEmoji(
+                            latitude, longitude, System.currentTimeMillis());
+                    if (eclipseEmoji != null) emoji = eclipseEmoji;
+                } catch (NumberFormatException ignored) {
+                    // Keep the regular weather icon if saved coordinates are invalid.
+                }
+            }
             prefs.edit()
                     .putString("weather_city_" + widgetId, locationName)
                     .putString("weather_temp_" + widgetId, temperature)

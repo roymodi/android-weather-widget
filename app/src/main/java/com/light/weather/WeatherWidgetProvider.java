@@ -276,6 +276,28 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    // Approximate lunar phase using the known new-moon reference of 2000-01-06 18:14 UTC.
+    // The eight sectors cover new, crescent, quarter, gibbous and full moon phases.
+    private static String getMoonPhaseEmoji() {
+        final double synodicMonthDays = 29.530588853;
+        final double knownNewMoonMillis = 947182440000.0; // 2000-01-06 18:14 UTC
+        double daysSinceReference = (System.currentTimeMillis() - knownNewMoonMillis) / 86400000.0;
+        double phase = (daysSinceReference / synodicMonthDays) % 1.0;
+        if (phase < 0) phase += 1.0;
+
+        int phaseIndex = (int) Math.floor(phase * 8.0 + 0.5) % 8;
+        switch (phaseIndex) {
+            case 0: return "🌑"; // New Moon / Amavasya
+            case 1: return "🌒"; // Waxing Crescent
+            case 2: return "🌓"; // First Quarter / Half Moon
+            case 3: return "🌔"; // Waxing Gibbous
+            case 4: return "🌕"; // Full Moon / Purnima
+            case 5: return "🌖"; // Waning Gibbous
+            case 6: return "🌗"; // Last Quarter / Half Moon
+            default: return "🌘"; // Waning Crescent
+        }
+    }
+
     private static void updateUI(Context context, AppWidgetManager widgetManager, int widgetId, String payload) {
         // A failed/empty response must not overwrite the last successful weather.
         if (payload == null || !payload.contains("|")) {
@@ -306,7 +328,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             } else if (weatherCode >= 1 && weatherCode <= 3) {
                 emoji = isDay ? "☁️" : "☁️";
             } else {
-                emoji = isDay ? "☀️" : "🌕";
+                emoji = isDay ? "☀️" : getMoonPhaseEmoji();
             }
 
             String temperature = String.format(Locale.getDefault(), "%.1f°C", temp);

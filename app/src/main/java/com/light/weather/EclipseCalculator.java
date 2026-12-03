@@ -60,18 +60,18 @@ public final class EclipseCalculator {
                 return "🌑☀️";
             }
 
-            // Ignore penumbral-only lunar eclipses because they are generally too
-            // subtle to be reliably noticed by the unaided eye.
+            // Check the active lunar-eclipse phase. Penumbral events use their
+            // longer penumbral duration; partial/total events use the umbral phase.
             LunarEclipseInfo lunar = Astronomy.searchLunarEclipse(searchStart);
-            if (lunar.getKind() != EclipseKind.Penumbral) {
-                long peak = lunar.getPeak().toMillisecondsSince1970();
-                long halfDuration = Math.round(lunar.getSdPartial() * 60_000.0);
-                long lunarStart = peak - halfDuration;
-                long lunarEnd = peak + halfDuration;
-                if (nowMillis >= lunarStart && nowMillis <= lunarEnd
-                        && isBodyAboveHorizon(Body.Moon, now, observer)) {
-                    return "🌕🌑";
-                }
+            long peak = lunar.getPeak().toMillisecondsSince1970();
+            double halfDurationMinutes = lunar.getKind() == EclipseKind.Penumbral
+                    ? lunar.getSdPenum() : lunar.getSdPartial();
+            long halfDuration = Math.round(halfDurationMinutes * 60_000.0);
+            long lunarStart = peak - halfDuration;
+            long lunarEnd = peak + halfDuration;
+            if (nowMillis >= lunarStart && nowMillis <= lunarEnd
+                    && isBodyAboveHorizon(Body.Moon, now, observer)) {
+                return "🌕🌑";
             }
         } catch (Exception ignored) {
             // If astronomy data cannot be calculated, keep the normal weather icon.

@@ -548,30 +548,8 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    // Approximate lunar phase using the known new-moon reference of 2000-01-06 18:14 UTC.
-    // Eight sectors provide the familiar emoji sequence from new moon to full moon and back.
-    private static String getMoonPhaseEmoji() {
-        final double synodicMonthDays = 29.530588853;
-        final double knownNewMoonMillis = 947182440000.0;
-        double daysSinceReference = (System.currentTimeMillis() - knownNewMoonMillis) / 86400000.0;
-        double phase = (daysSinceReference / synodicMonthDays) % 1.0;
-        if (phase < 0) phase += 1.0;
-
-        int phaseIndex = (int) Math.floor(phase * 8.0 + 0.5) % 8;
-        switch (phaseIndex) {
-            case 0: return "🌑"; // New Moon / Amavasya
-            case 1: return "🌒"; // Waxing Crescent
-            case 2: return "🌓"; // First Quarter / Half Moon
-            case 3: return "🌔"; // Waxing Gibbous
-            case 4: return "🌕"; // Full Moon / Purnima
-            case 5: return "🌖"; // Waning Gibbous
-            case 6: return "🌗"; // Last Quarter / Half Moon
-            default: return "🌘"; // Waning Crescent
-        }
-    }
-
     private static String weatherEmoji(int code, boolean isDay) {
-        if (code == 0) return isDay ? "☀️" : getMoonPhaseEmoji();
+        if (code == 0) return isDay ? "☀️" : EclipseCalculator.getMoonPhaseEmoji(System.currentTimeMillis());
         if (code >= 1 && code <= 3) return "☁️";
         if (code == 45 || code == 48) return "🌫️";
         if ((code >= 51 && code <= 57) || (code >= 61 && code <= 67)

@@ -294,14 +294,19 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
 
             double temp = current.getDouble("temperature");
             int weatherCode = current.getInt("weathercode");
+            // Open-Meteo returns is_day=1 during daylight and is_day=0 at night.
+            // Use it instead of always showing the daytime sun for clear night weather.
+            boolean isDay = current.optInt("is_day", 1) == 1;
 
-            String emoji = "☀️";
+            String emoji;
             if (weatherCode >= 71 && weatherCode <= 77) {
                 emoji = "❄️";
-            } else if (weatherCode >= 1 && weatherCode <= 3) {
-                emoji = "☁️";
             } else if (weatherCode >= 51) {
                 emoji = "🌧️";
+            } else if (weatherCode >= 1 && weatherCode <= 3) {
+                emoji = isDay ? "☁️" : "☁️";
+            } else {
+                emoji = isDay ? "☀️" : "🌙";
             }
 
             String temperature = String.format(Locale.getDefault(), "%.1f°C", temp);

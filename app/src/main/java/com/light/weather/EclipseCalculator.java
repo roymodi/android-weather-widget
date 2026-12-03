@@ -23,6 +23,21 @@ public final class EclipseCalculator {
 
     private EclipseCalculator() {}
 
+    public static String getMoonPhaseEmoji(long nowMillis) {
+        double phase = Astronomy.moonPhase(Time.fromMillisecondsSince1970(nowMillis));
+        int phaseIndex = ((int) Math.floor(phase / 45.0 + 0.5)) % 8;
+        switch (phaseIndex) {
+            case 0: return "🌑"; // New Moon / Amavasya
+            case 1: return "🌒"; // Waxing Crescent
+            case 2: return "🌓"; // First Quarter / Half Moon
+            case 3: return "🌔"; // Waxing Gibbous
+            case 4: return "🌕"; // Full Moon / Purnima
+            case 5: return "🌖"; // Waning Gibbous
+            case 6: return "🌗"; // Last Quarter / Half Moon
+            default: return "🌘"; // Waning Crescent
+        }
+    }
+
     public static String getVisibleEclipseEmoji(double latitude, double longitude, long nowMillis) {
         if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
                 || latitude < -90.0 || latitude > 90.0

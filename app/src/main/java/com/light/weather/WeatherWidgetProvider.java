@@ -306,7 +306,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             } else if (weatherCode >= 1 && weatherCode <= 3) {
                 emoji = isDay ? "☁️" : "☁️";
             } else {
-                emoji = isDay ? "☀️" : "🌙";
+                emoji = isDay ? "☀️" : "🌕";
             }
 
             String temperature = String.format(Locale.getDefault(), "%.1f°C", temp);
